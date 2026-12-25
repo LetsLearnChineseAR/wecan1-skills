@@ -33,15 +33,21 @@ td,th{padding:7px;border-bottom:1px solid #e5e7eb;text-align:right}
 <body>
 <div class="card">
 <h1>🌟 مهارات We Can 1 — الصف الأول 🌟</h1>
-<div class="sub">الفصل الأول · المعلمة زينب الحنيني · الابتدائية الرابعة في الزلفي<br>اضغط 🔊 لتسمع السؤال — لا تحتاج القراءة!</div>
+<div class="sub">الفصل الأول · المعلمة زينب الحنيني · الابتدائية الرابعة في الزلفي<br>Press 🔊 and listen to your teacher — no reading needed!</div>
 <div id="start">
-<input id="name" placeholder="اسم الطالب">
-<button class="go" onclick="start()">ابدأ 🚀</button>
+<input id="name" placeholder="Student name">
+<button class="go" onclick="start()">Start 🚀</button>
+</div>
+<div id="intro" class="hide" style="text-align:center">
+<div style="font-size:64px">👩‍🏫</div>
+<div id="introtext" style="font-size:21px;line-height:1.7;color:#374151;margin:10px 0;direction:ltr"></div>
+<button class="spk" onclick="speakIntro()">🔊 Listen to your teacher</button>
+<button class="go" onclick="beginQ()">Let's start ▶</button>
 </div>
 <div id="quiz" class="hide">
 <div class="bar"><div class="fill" id="fill" style="width:0%"></div></div>
 <div style="margin-top:8px"><span class="badge" id="skill"></span></div>
-<button class="spk" onclick="speakQ()">🔊 اسمع السؤال</button>
+<button class="spk" onclick="speakQ()">🔊 Listen</button>
 <div class="qar" id="qtext"></div>
 <div class="qen" id="qen"></div>
 <div class="qpic" id="pic"></div>
@@ -50,39 +56,43 @@ td,th{padding:7px;border-bottom:1px solid #e5e7eb;text-align:right}
 </div>
 <div id="end" class="hide">
 <div class="score" id="final"></div>
-<p style="text-align:center">📸 صوّر النتيجة وأرسلها لمعلمتك</p>
-<h3>📋 نتيجة كل مهارة</h3>
+<p style="text-align:center">📸 Take a photo of your result and send it to your teacher</p>
+<h3>📋 Your result for each skill</h3>
 <table id="skills"></table>
-<button class="go" onclick="location.reload()">إعادة المحاولة</button>
+<button class="go" onclick="location.reload()">Try again</button>
 </div>
 </div>
 <script>
-function say(t){try{speechSynthesis.cancel();t.split('|').forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang=/[\u0600-\u06FF]/.test(p)?'ar-SA':'en-US';u.rate=0.85;speechSynthesis.speak(u)})}catch(e){}}
+function say(t){try{speechSynthesis.cancel();const vs=speechSynthesis.getVoices();const v=vs.find(x=>/en[-_]GB/i.test(x.lang)&&/female|zira|samantha|google/i.test(x.name))||vs.find(x=>/google uk english female/i.test(x.name))||vs.find(x=>/^en[-_]US/i.test(x.lang)&&/female|zira|samantha|aria|jenny|google/i.test(x.name))||vs.find(x=>/^en/i.test(x.lang));t.split('|').forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang='en-US';if(v)u.voice=v;u.rate=0.78;u.pitch=1.05;speechSynthesis.speak(u)})}catch(e){}}
+if('speechSynthesis' in window)speechSynthesis.getVoices();
 const Q=[
-{sk:"مهارة 36: أصوات الحروف",say:"اسمع وشاهد الصورة|Bee|بأي حرف تبدأ؟",pic:"🐝",word:"",opts:[["","B"], ["","D"], ["","A"]],ans:0,why:"Bee تبدأ بـ B"},
+{sk:"مهارة 36: أصوات الحروف",say:"اسمع وشاهد الصورة|Bee|بأي حرف تبدأ؟",pic:"🐝",word:"",opts:[["","B"], ["","D"], ["","A"]],ans:0,why:"Bee تبدأ بـ B",intro:"Hello, little star! Today we learn letter sounds. Listen carefully to the word. Which letter does it start with? Let's go!"},
 {sk:"مهارة 36: أصوات الحروف",say:"المس الحرف|A",pic:"",word:"",opts:[["","A"], ["","B"], ["","C"]],ans:0,why:"حرف A"},
-{sk:"مهارة 40: مطابقة الصوت بالحرف",say:"اسمع الكلمة|cat|بأي حرف تبدأ؟",pic:"🐱",word:"cat",opts:[["","C"], ["","D"], ["","B"]],ans:0,why:"cat تبدأ بـ C"},
+{sk:"مهارة 40: مطابقة الصوت بالحرف",say:"اسمع الكلمة|cat|بأي حرف تبدأ؟",pic:"🐱",word:"cat",opts:[["","C"], ["","D"], ["","B"]],ans:0,why:"cat تبدأ بـ C",intro:"Well done! Now let's match sounds to letters. Listen to the word, and find its first letter."},
 {sk:"مهارة 40: مطابقة الصوت بالحرف",say:"اسمع الكلمة|dog|بأي حرف تبدأ؟",pic:"🐶",word:"dog",opts:[["","A"], ["","D"], ["","E"]],ans:1,why:"dog تبدأ بـ D"},
-{sk:"مهارة 37: الأصوات الطويلة",hideEn:1,say:"اسمع الكلمة|Cake|المس صورة الكلمة اللي سمعتها",pic:"",word:"",opts:[["🎂",""], ["🐱",""], ["🧢",""]],ans:0,why:"cake"},
+{sk:"مهارة 37: الأصوات الطويلة",hideEn:1,say:"اسمع الكلمة|Cake|المس صورة الكلمة اللي سمعتها",pic:"",word:"",opts:[["🎂",""], ["🐱",""], ["🧢",""]],ans:0,why:"cake",intro:"Now, long vowels! Listen to the word slowly. Touch the right picture. No reading, just listening!"},
 {sk:"مهارة 37: الأصوات الطويلة",hideEn:1,say:"اسمع الكلمة|Kite|المس صورة الكلمة اللي سمعتها",pic:"",word:"",opts:[["🐈",""], ["🪁",""], ["👑",""]],ans:1,why:"kite"},
-{sk:"مهارة 41: التحية والأوامر",say:"إذا قال لك أحد|Hello|وش ترد عليه؟",pic:"👋",word:"",opts:[["👋","Hello"], ["🌙","Good night"], ["🍽️","Thank you"]],ans:0,why:"Hello"},
+{sk:"مهارة 41: التحية والأوامر",say:"إذا قال لك أحد|Hello|وش ترد عليه؟",pic:"👋",word:"",opts:[["👋","Hello"], ["🌙","Good night"], ["🍽️","Thank you"]],ans:0,why:"Hello",intro:"Time for greetings and commands! Listen well, and do what you hear."},
 {sk:"مهارة 41: التحية والأوامر",say:"اسمع الأمر ونفذه باللمس|Stand up",pic:"",word:"",opts:[["🧍","Stand up"], ["🪑","Sit down"], ["📖","Open your book"]],ans:0,why:"Stand up"},
 {sk:"مهارة 41: التحية والأوامر",say:"اسمع الأمر ونفذه باللمس|Sit down",pic:"",word:"",opts:[["🧍","Stand up"], ["👏","Clap"], ["🪑","Sit down"]],ans:2,why:"Sit down"},
-{sk:"مهارة 44: أسئلة المعلومات الشخصية",say:"اسمع السؤال|What is your name?|اختر الإجابة الصحيحة",pic:"🧒",word:"",opts:[["🙂","My name is Ali"], ["🔢","I am six"], ["🏠","I live in Zulfi"]],ans:0,why:"My name is…"},
+{sk:"مهارة 44: أسئلة المعلومات الشخصية",say:"اسمع السؤال|What is your name?|اختر الإجابة الصحيحة",pic:"🧒",word:"",opts:[["🙂","My name is Ali"], ["🔢","I am six"], ["🏠","I live in Zulfi"]],ans:0,why:"My name is…",intro:"Let's talk about you! Listen to the question, and choose the right answer about yourself."},
 {sk:"مهارة 44: أسئلة المعلومات الشخصية",say:"اسمع السؤال|How old are you?|اختر الإجابة الصحيحة",pic:"🎂",word:"",opts:[["🙂","My name is Ali"], ["6️⃣","I am six"], ["👍","I am fine"]],ans:1,why:"I am six"},
-{sk:"مهارة 45: أدوات النكرة a / an",say:"اسمع|an apple|المس التفاحة",pic:"",word:"",opts:[["🍎","an apple"], ["🍌","a apple"], ["🐶","a dog"]],ans:0,why:"an apple"},
+{sk:"مهارة 45: أدوات النكرة a / an",say:"اسمع|an apple|المس التفاحة",pic:"",word:"",opts:[["🍎","an apple"], ["🍌","a apple"], ["🐶","a dog"]],ans:0,why:"an apple",intro:"A or an? Listen carefully! We say 'an' before apple and egg sounds, and 'a' before other sounds."},
 {sk:"مهارة 45: أدوات النكرة a / an",say:"اسمع|This is a book|المس الكتاب",pic:"",word:"",opts:[["📕","a book"], ["✏️","an book"], ["🍎","an apple"]],ans:0,why:"a book"},
-{sk:"مهارة المفردات: الألوان",say:"اسمع السؤال|What color is this?|اختر اللون الأحمر",pic:"🔴",word:"",opts:[["🔴","Red"], ["🔵","Blue"], ["🟢","Green"]],ans:0,why:"Red"},
+{sk:"مهارة المفردات: الألوان",say:"اسمع السؤال|What color is this?|اختر اللون الأحمر",pic:"🔴",word:"",opts:[["🔴","Red"], ["🔵","Blue"], ["🟢","Green"]],ans:0,why:"Red",intro:"Colors time! Look at the color, listen, and choose the right answer."},
 {sk:"مهارة المفردات: الألوان",say:"اسمع|Blue|المس اللون الأزرق",pic:"",word:"",opts:[["🟡",""], ["🔵",""], ["🟣",""]],ans:1,why:"Blue"},
-{sk:"مهارة المفردات: الأرقام",say:"عدّ التفاحات واختر الرقم الصحيح",pic:"🍎🍎🍎",word:"",opts:[["","3"], ["","5"], ["","2"]],ans:0,why:"Three"},
-{sk:"مهارة 42: نغمة الجملة والسؤال",say:"اسمع السؤال|Is it a cat?|اختر الإجابة الصحيحة",pic:"🐱",word:"",opts:[["✅","Yes, it is"], ["🙂","My name is Ali"], ["🔢","It is six"]],ans:0,why:"Yes, it is"}
+{sk:"مهارة المفردات: الأرقام",say:"عدّ التفاحات واختر الرقم الصحيح",pic:"🍎🍎🍎",word:"",opts:[["","3"], ["","5"], ["","2"]],ans:0,why:"Three",intro:"Let's count together! Count slowly, and choose the right number."},
+{sk:"مهارة 42: نغمة الجملة والسؤال",say:"اسمع السؤال|Is it a cat?|اختر الإجابة الصحيحة",pic:"🐱",word:"",opts:[["✅","Yes, it is"], ["🙂","My name is Ali"], ["🔢","It is six"]],ans:0,why:"Yes, it is",intro:"Questions need answers! Listen to the question, and choose the answer that fits."}
 ];
 let i=0,score=0,name="",res={};
-function start(){name=document.getElementById('name').value.trim();if(!name){alert('اكتب اسم الطالب');return}document.getElementById('start').classList.add('hide');document.getElementById('quiz').classList.remove('hide');show()}
+function start(){name=document.getElementById('name').value.trim();if(!name){alert('Write the student name');return}document.getElementById('start').classList.add('hide');document.getElementById('quiz').classList.remove('hide');show()}
 function speakQ(){say(Q[i].say)}
-function show(){const q=Q[i];document.getElementById('fill').style.width=(i/Q.length*100)+'%';document.getElementById('skill').textContent=q.sk+' · سؤال '+(i+1)+' من '+Q.length;const sg=q.say.split('|');document.getElementById('qtext').textContent=sg.filter(x=>!/[A-Za-z]/.test(x)).join(' ');document.getElementById('qen').textContent=q.hideEn?'':sg.filter(x=>/[A-Za-z]/.test(x)).join(' ');document.getElementById('pic').textContent=q.pic;document.getElementById('word').textContent=q.word;const o=document.getElementById('opts');o.innerHTML='';q.opts.forEach((t,idx)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=(t[0]?t[0]:'')+(t[1]?'<small>'+t[1]+'</small>':'');b.onclick=()=>{if(t[1])say(t[1]);pick(b,idx)};o.appendChild(b)});setTimeout(()=>say(q.say),350)}
+let seenSk={};let curIntro='';
+function speakIntro(){say(curIntro)}
+function beginQ(){document.getElementById('intro').classList.add('hide');document.getElementById('quiz').classList.remove('hide');show()}
+function show(){const qq=Q[i];if(qq.intro&&!seenSk[qq.sk]){seenSk[qq.sk]=1;curIntro=qq.intro;document.getElementById('quiz').classList.add('hide');document.getElementById('intro').classList.remove('hide');document.getElementById('introtext').textContent=qq.intro;setTimeout(()=>say(curIntro),350);return}const q=Q[i];document.getElementById('fill').style.width=(i/Q.length*100)+'%';document.getElementById('skill').textContent=q.sk+' · سؤال '+(i+1)+' من '+Q.length;const sg=q.say.split('|');document.getElementById('qtext').textContent=q.hideEn?'':sg.filter(x=>/[A-Za-z]/.test(x)).join(' ');document.getElementById('qen').textContent='';document.getElementById('qen').textContent=q.hideEn?'':sg.filter(x=>/[A-Za-z]/.test(x)).join(' ');document.getElementById('pic').textContent=q.pic;document.getElementById('word').textContent=q.word;const o=document.getElementById('opts');o.innerHTML='';q.opts.forEach((t,idx)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=(t[0]?t[0]:'')+(t[1]?'<small>'+t[1]+'</small>':'');b.onclick=()=>{if(t[1])say(t[1]);pick(b,idx)};o.appendChild(b)});setTimeout(()=>say(q.say),350)}
 function pick(b,idx){const q=Q[i];document.querySelectorAll('.opt').forEach(x=>x.disabled=true);const ok=idx===q.ans;if(ok){b.classList.add('ok');score++}else{b.classList.add('bad');document.querySelectorAll('.opt')[q.ans].classList.add('ok')}if(!res[q.sk])res[q.sk]={c:0,t:0};res[q.sk].t++;if(ok)res[q.sk].c++;setTimeout(()=>{i++;if(i<Q.length)show();else finish()},1100)}
-function finish(){document.getElementById('quiz').classList.add('hide');document.getElementById('end').classList.remove('hide');document.getElementById('final').textContent='أحسنت يا '+name+'! نتيجتك '+score+' من '+Q.length;say('Well done!');document.getElementById('skills').innerHTML='<tr><th>المهارة</th><th>النتيجة</th><th>المستوى</th></tr>'+Object.keys(res).map(k=>{const r=res[k];const p=r.c/r.t;const lv=p>=0.95?'متفوق':p>=0.85?'متقدم':p>=0.75?'متمكن':'غير مجتاز';return '<tr><td>'+k+'</td><td>'+r.c+'/'+r.t+'</td><td>'+lv+'</td></tr>'}).join('')}
+function finish(){document.getElementById('quiz').classList.add('hide');document.getElementById('end').classList.remove('hide');document.getElementById('final').textContent='Well done, '+name+'! Your score: '+score+' / '+Q.length;say('Well done!');document.getElementById('skills').innerHTML='<tr><th>Skill</th><th>Result</th><th>Level</th></tr>'+Object.keys(res).map(k=>{const r=res[k];const p=r.c/r.t;const lv=p>=0.95?'متفوق':p>=0.85?'متقدم':p>=0.75?'متمكن':'غير مجتاز';return '<tr><td>'+k+'</td><td>'+r.c+'/'+r.t+'</td><td>'+lv+'</td></tr>'}).join('')}
 </script>
 </body>
 </html>
